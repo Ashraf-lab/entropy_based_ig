@@ -1,0 +1,67 @@
+import pandas as pd
+
+# Define the data
+data = {
+    "Karak": [
+       9.386984,9.431714,9.64271,9.673351,9.874641,10.51848,12.53672,12.56979,12.66537,
+12.67764,12.69223,12.73021,12.78696,12.79274,12.80134,12.80675,12.8689,12.88215,
+12.89616,12.92726,12.93185,12.94273,12.94322,12.9603,12.97446,12.98132,12.99014,
+12.99552,13.01046,13.01513,13.018,13.02468,13.05175,13.06833,13.08643,13.08754,
+13.11408,13.14974,13.16083,13.18348,13.20895,13.22695,13.2393,13.31106,13.34531,13.40666,13.53699
+    ],
+    "Irbid": [
+        10.83597,11.65068,11.68688,11.70444,11.73918,11.7721,11.79087,11.79241,
+11.79728,11.80583,11.81097,11.81198,11.82695,11.85437,11.8703,11.88639,11.91382,
+11.93473,11.93491,11.94716,11.95563,11.96097,11.96215,11.96518,11.99026,12.06219,
+12.07856,12.08462,12.10215,12.14091,12.14458,12.18542,12.19782,12.20183,12.2178,
+12.24028,12.25901,12.26307,12.28174,12.30145,12.34155,12.41032,12.47299,12.49946,12.5336,12.54309,12.55807
+    ],
+    "Mafraq": [
+        9.718016,10.33119,10.39382,10.68723,10.72642,11.02001,13.10164,13.14603,
+13.16123,13.22473,13.23974,13.23975,13.2763,13.28058,13.324,13.33072,13.33222,13.35403,
+13.35674,13.36699,13.36949,13.38331,13.3878,13.39675,13.40656,13.42919,13.43643,13.44654,
+13.4555,13.50316,13.521,13.54305,13.54591,13.60959,13.62165,13.64049,13.64357,13.67636,
+13.75788,13.76845,13.81547,13.83623,13.89558,13.91125,14.01805,14.04174,14.11589
+    ],
+    "Amman": [
+        9.66477,9.922392,9.979949,10.11206,10.22438,10.81232,13.18256,13.19793,13.27982,
+13.28729,13.29048,13.30242,13.30536,13.33124,13.33565,13.43252,13.46528,13.46575,13.46607,
+13.50569,13.50684,13.50756,13.50902,13.52342,13.52612,13.53102,13.53591,13.55859,13.56294,
+13.59393,13.61254,13.61306,13.61882,13.64731,13.68051,13.70441,13.72172,13.75214,13.76775,
+13.79115,13.83843,13.84028,13.93759,14.04045,14.07421,14.14124,14.25056
+    ]
+}
+
+# Create a DataFrame
+df = pd.DataFrame(data)
+
+# Function to calculate return periods
+def compute_return_periods(series):
+    sorted_series = series.sort_values(ascending=False).reset_index(drop=True)
+    ranks = sorted_series.index + 1
+    return_periods = (len(series) + 1) / ranks
+    return pd.DataFrame({'Sorted Values': sorted_series, 'Rank': ranks, 'Return Period': return_periods})
+
+# Define desired return periods
+desired_return_periods = [2, 5, 10, 35, 48]
+
+# Function to get value for given return period
+def get_values_for_return_periods(result_df, return_periods):
+    result = {}
+    for rp in return_periods:
+        closest_index = (result_df["Return Period"] - rp).abs().idxmin()
+        result[rp] = result_df.loc[closest_index, "Sorted Values"]
+    return result
+
+# Apply to each city and collect values
+values_by_rp = {}
+for city in df.columns:
+    result_df = compute_return_periods(df[city])
+    values_by_rp[city] = get_values_for_return_periods(result_df, desired_return_periods)
+
+# Create result DataFrame
+rp_df = pd.DataFrame(values_by_rp, index=desired_return_periods)
+rp_df.index.name = "Return Period (Years)"
+
+# Show the result
+print(rp_df)

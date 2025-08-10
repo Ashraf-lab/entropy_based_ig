@@ -1,0 +1,45 @@
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library("readxl")
+library("dplyr")
+library("janitor")
+library('tidyverse')
+library('ggthemes')
+```
+
+
+```{r reading data}
+filename = 'TR.xlsx'
+karak <- read_xlsx(paste0( filename), sheet = 1)
+irbid <- read_xlsx(paste0( filename), sheet = 2)
+mafraq <- read_xlsx(paste0( filename), sheet = 3)
+amman <- read_xlsx(paste0( filename), sheet = 4)
+```
+
+```{r}
+rcp4_5 <- data.frame(year = karak[,1], karak = karak[,2], irbid = irbid[,2], mafraq = mafraq[,2], amman = amman[,2] )
+names(rcp4_5) <- c('year', 'Karak', 'Irbid', 'Mafraq', 'Amman')
+rcp45L <- pivot_longer(rcp4_5,-1, names_to = 'city', values_to = 'TR')
+#rcp45L<- as.data.frame(rcp45L)
+```
+
+```{r drawing}
+rcp45LH <- rcp45L %>% 
+  filter(year < 2024)
+rcp45LF <- rcp45L %>% 
+  filter(year > 2023)
+
+ggplot()+
+  geom_point(data = rcp45LH, aes(x = year, y = TR, group = city, shape = city), col = 'darkgrey', alpha = 0.5)+
+  geom_line(data = rcp45LH, aes(x = year, y = TR, group = city, shape = city), col = 'darkgrey', alpha = 0.5, size = 0.5)+
+    geom_point(data = rcp45LF, aes(x = year, y = TR, col = city, shape = city), alpha = 0.5)+
+  geom_line(data = rcp45LF, aes(x = year, y = TR, col = city, shape = city), alpha = 0.5, size = 0.5)+
+  labs(title = ' ', x = 'Year', y = ' RCP4.5-TR (days)', col = 'RCP4.5 -TR (days)', shape = 'RCP4.5 - TR (days)')+
+  theme_solarized()+
+  theme(text = element_text(size = 12, color = 'black'), axis.text = element_text(size = 12, color = 'black'), axis.title = element_text(size = 12, color = 'black'), legend.title = element_text(size = 12, color = 'black'))+
+  scale_x_continuous(breaks = seq(1860, 2100, by = 40))+
+  theme(plot.background = element_rect(fill = 'white'))+
+  theme(panel.background = element_rect(fill = 'white'))+
+  theme(legend.background = element_rect(fill = 'white')) +
+  scale_color_manual(values = c("Karak" = "#8B0000", "Irbid" = "#00008B", 
+                                "Mafraq" = "#B8860B", "Amman" = "#006400"))
